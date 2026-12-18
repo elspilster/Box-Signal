@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10181c">
+<title>Crystal World — Box Signal</title>
+<style>
+:root{color-scheme:dark;--bg:#101718;--panel:#182224;--line:#334246;--text:#f1f4e9;--muted:#9baeb1;--lime:#cbf77a}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{display:flex;align-items:center;justify-content:center;min-height:100dvh;padding:18px}
+main{width:min(1200px,100%);display:flex;flex-direction:column;gap:12px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}.brand-icon{display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--lime);border-radius:7px;color:var(--lime);font-size:23px;line-height:1}.brand-name{font-size:10px;font-weight:650;letter-spacing:.19em;color:var(--lime);margin-bottom:2px}.title{font-size:23px;font-weight:720;line-height:1.05;letter-spacing:-.04em;margin:0}
+.toolbar{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+button{border:1px solid var(--line);background:#1e292c;color:var(--text);border-radius:7px;padding:9px 12px;font:600 12px system-ui;cursor:pointer;touch-action:manipulation;white-space:nowrap;transition:background .15s,border-color .15s}
+button:hover,button:focus-visible{border-color:var(--lime);outline:none;background:#2b3732}button[aria-pressed=true],button.active{border-color:var(--lime);background:var(--lime);color:#142018}button:active{transform:translateY(1px)}
+.stage{position:relative;overflow:hidden;background:#0b131b;border:1px solid #435259;border-radius:13px;aspect-ratio:16/9;box-shadow:0 18px 65px #0006;isolation:isolate}
+#view{display:block;width:100%;height:100%;image-rendering:pixelated;touch-action:none;cursor:grab;outline:none}#view:active{cursor:grabbing}
+.hud{position:absolute;left:16px;top:14px;pointer-events:none;display:grid;gap:5px}
+.crystal-count{padding:9px 13px;background:#0a181be6;border:1px solid #719e9b55;border-radius:7px;display:flex;gap:12px;align-items:center;box-shadow:0 4px 14px #0004}
+.gems{display:flex;gap:6px}.gem{width:10px;height:16px;background:#283e43;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);transition:background .2s}
+.gem.found{background:var(--gem);filter:drop-shadow(0 0 8px var(--gem))}.count{font-size:13px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.seed{font:11px ui-monospace,Consolas,monospace;color:#cae2df;padding:0 4px;text-shadow:0 1px 5px #000;letter-spacing:.05em}
+.crosshair{position:absolute;width:16px;height:16px;top:48%;left:50%;transform:translate(-50%,-50%);pointer-events:none;opacity:.6}.crosshair:before,.crosshair:after{content:"";position:absolute;background:#e1fcf2;box-shadow:0 0 4px black}.crosshair:before{top:7px;left:2px;width:12px;height:1px}.crosshair:after{top:2px;left:7px;width:1px;height:12px}
+#notice{position:absolute;bottom:27px;left:50%;transform:translateX(-50%);max-width:90%;width:max-content;pointer-events:none;font-size:14px;font-weight:650;text-align:center;background:#071417e8;border:1px solid #63817c70;border-radius:8px;padding:9px 15px;box-shadow:0 4px 15px #0005}
+#notice:empty{display:none}#notice.action{color:var(--lime);border-color:#b9e57788}
+.map-panel{position:absolute;top:14px;right:14px;width:min(220px,39%);background:#0b1518ef;border:1px solid #8aaea65e;border-radius:9px;padding:9px;pointer-events:none}
+.map-panel[hidden]{display:none}#map{width:100%;height:auto;display:block;image-rendering:pixelated}.map-label{display:flex;justify-content:space-between;font-size:10px;color:#c1d3ce;gap:6px;margin-top:6px}
+footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:12px}.key-list{display:flex;flex-wrap:wrap;gap:12px;align-items:center}kbd{font:11px ui-monospace,Consolas,monospace;color:#e4eadc;background:#253134;border:1px solid #3a4c4f;padding:3px 5px;border-radius:4px;white-space:nowrap}#perf{white-space:nowrap;font-variant-numeric:tabular-nums}
+.touch-controls{display:none;gap:10px;justify-content:space-between;align-items:center;user-select:none}.touch-controls button{width:51px;height:46px;font-size:19px;touch-action:none}.dpad{display:grid;grid-template-columns:repeat(3,51px);grid-template-rows:46px 46px;gap:5px}.dpad [data-hold=forward]{grid-column:2}.dpad [data-hold=left]{grid-column:1;grid-row:2}.dpad [data-hold=back]{grid-column:2;grid-row:2}.dpad [data-hold=right]{grid-column:3;grid-row:2}.touch-controls #touch-e{width:83px;font-size:13px;height:64px;color:var(--lime);border-color:#6a8d5a}
+#game:fullscreen{background:var(--bg);width:100%;max-width:none;height:100%;padding:12px;justify-content:center}#game:fullscreen .stage{flex:1;min-height:0;aspect-ratio:auto}#game:fullscreen #view{object-fit:contain}
+@media (hover:none),(pointer:coarse),(max-width:650px){.touch-controls{display:flex}.title{font-size:20px}.brand-icon{width:32px;height:32px}.key-list{display:none}body{padding:9px;align-items:flex-start}.stage{border-radius:9px}.hud{left:8px;top:8px}.crystal-count{padding:6px 8px;gap:8px}.gem{width:8px;height:12px}.gems{gap:4px}.count{font-size:11px}.seed{font-size:9px}.map-panel{top:8px;right:8px;padding:5px}#notice{font-size:11px;padding:6px 10px;bottom:12px}.toolbar button{font-size:11px;padding:7px 9px}header{gap:8px}footer{justify-content:flex-end}}
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse){body{padding:5px}.stage{max-height:66dvh;align-self:center;width:auto;max-width:100%}.touch-controls{position:absolute;bottom:9px;left:7px;right:7px;pointer-events:none}.touch-controls button{pointer-events:auto;background:#1b292cdb}main{position:relative;gap:5px}footer{display:none}#game:fullscreen .stage{max-height:none;width:100%}}
+</style>
+</head>
+<body>
+<main id="game">
+<header>
+<div class="brand"><div class="brand-icon" aria-hidden="true">◇</div><div><div class="brand-name">BOX SIGNAL</div><h1 class="title">Crystal World</h1></div></div>
+<div class="toolbar">
+<button id="map-btn" aria-pressed="false" title="M">Map</button>
+<button id="new-btn" title="N">New world</button>
+<button id="quality-btn" title="Change render resolution">Graphics: Low</button>
+<button id="fullscreen-btn">Full screen</button>
+</div>
+</header>
+<div class="stage" id="stage">
+<canvas id="view" width="480" height="270" tabindex="0" aria-label="First-person crystal labyrinth. Use W A S D or arrow keys to move and turn; E to interact; M for map. Drag to look around."></canvas>
+<div class="hud"><div class="crystal-count"><div id="gems" class="gems" aria-hidden="true"></div><span id="count" class="count">0/6 crystals</span></div><div class="seed" id="seed">WORLD 000000</div></div>
+<div class="crosshair" aria-hidden="true"></div>
+<div class="map-panel" id="map-panel" hidden><canvas id="map" width="210" height="170"></canvas><div class="map-label"><span>● You</span><span style="color:#7effd6">◆ Crystals</span><span style="color:#ffd18a">■ Portal</span></div></div>
+<div id="notice" aria-live="polite"></div>
+</div>
+<div class="touch-controls" aria-label="Touch controls">
+<div class="dpad"><button data-hold="forward" aria-label="Move forwards">▲</button><button data-hold="left" aria-label="Turn left">◀</button><button data-hold="back" aria-label="Move backwards">▼</button><button data-hold="right" aria-label="Turn right">▶</button></div>
+<button id="touch-e">Interact<br><small>E</small></button>
+</div>
+<footer><div class="key-list"><span><kbd>W A S D</kbd> / <kbd>↑ ← ↓ →</kbd> Move</span><span>Drag to look</span><span><kbd>E</kbd> Interact</span><span><kbd>M</kbd> Map</span><span><kbd>N</kbd> New world</span></div><span id="perf">Browser renderer</span></footer>
+</main>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), canvas=$("#view"), ctx=canvas.getContext("2d",{alpha:false}), mapCanvas=$("#map"), mapCtx=mapCanvas.getContext("2d");
+const W=21,H=17,FOV=70*Math.PI/180,TAN=Math.tan(FOV/2),COLS=["#51f9e6","#ffd471","#ff77ae","#a49cff","#a4fa73","#79bdff"];
+const PALETTE=[[62,137,137],[73,113,164],[121,89,153],[70,139,101],[167,110,74]];
+const quality=[{w:480,h:270,step:2,name:"Low"},{w:640,h:360,step:2,name:"High"},{w:320,h:180,step:2,name:"Eco"}];let qi=0, vw=480,vh=270,step=2,frameBuffer,frame32,depths;
+let grid, items, portal, seed, player, collected, won, noticeUntil=0, message="", showMap=false,lastNotice="";
+const pressed=new Set(), touches=new Map();
+const gems=$("#gems");COLS.forEach(col=>{const el=document.createElement("span");el.className="gem";el.style.setProperty("--gem",col);gems.append(el)});
+function seeded(n){return ()=>{n|=0;n=n+0x6D2B79F5|0;let t=Math.imul(n^n>>>15,1|n);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
+function generate(n){
+ const rand=seeded(n),g=Array.from({length:H},()=>Array(W).fill(1)),stack=[[1,1]];
+ const dirs=[[1,0],[-1,0],[0,1],[0,-1]];g[1][1]=0;
+ while(stack.length){
+  let [x,y]=stack.at(-1),choices=dirs.map(([a,b])=>[x+2*a,y+2*b]).filter(([a,b])=>a>0&&a<W-1&&b>0&&b<H-1&&g[b][a]);
+  if(!choices.length){stack.pop();continue}const [a,b]=choices[Math.floor(rand()*choices.length)];g[(y+b)/2][(x+a)/2]=0;g[b][a]=0;stack.push([a,b]);
+ }
+ const doors=[];
+ for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)if(g[y][x]&&((!g[y][x-1]&&!g[y][x+1])||(!g[y-1][x]&&!g[y+1][x]))) doors.push([x,y]);
+ function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+ shuffle(doors).slice(0,16).forEach(([x,y])=>g[y][x]=0);
+ const d=Array.from({length:H},()=>Array(W).fill(-1)),q=[[1,1]];d[1][1]=0;let far=[1,1];
+ for(let i=0;i<q.length;i++){let[x,y]=q[i];if(d[y][x]>d[far[1]][far[0]])far=[x,y];for(let [a,b] of dirs){let nx=x+a,ny=y+b;if(!g[ny][nx]&&d[ny][nx]===-1){d[ny][nx]=d[y][x]+1;q.push([nx,ny])}}}
+ // Start facing a passage, with the first crystal visible further along it.
+ let dir=dirs.find(([a,b])=>!g[1+b][1+a])||[1,0];let [dx,dy]=dir, first=[1+dx,1+dy];
+ for(let k=2;k<=4;k++){let x=1+k*dx,y=1+k*dy;if(g[y]?.[x]!==0)break;first=[x,y]}
+ const picks=[first],candidates=shuffle(q.filter(([x,y])=>d[y][x]>=6&&!(x===far[0]&&y===far[1])));
+ for(const p of candidates){if(picks.every(v=>Math.abs(v[0]-p[0])+Math.abs(v[1]-p[1])>=5)){picks.push(p);if(picks.length===6)break}}
+ for(const p of candidates){if(picks.length>=6)break;if(!picks.some(v=>v[0]===p[0]&&v[1]===p[1]))picks.push(p)}
+ return {g,picks,far,angle:Math.atan2(dy,dx)}
+}
+function newWorld(n=Math.floor(100000+Math.random()*900000)){
+ seed=n;let a=generate(n);grid=a.g;items=a.picks.map(([x,y],i)=>({x:x+.5,y:y+.5,i,col:COLS[i]}));portal={x:a.far[0]+.5,y:a.far[1]+.5};
+ player={x:1.5,y:1.5,a:a.angle};collected=new Set();won=false;pressed.clear();touches.clear();
+ $("#seed").textContent="WORLD "+seed;updateHUD();say("Collect six crystals, then find the portal.",6);
+ canvas.focus({preventScroll:true});
+}
+function updateHUD(){$("#count").textContent=collected.size+"/6 crystals";[...gems.children].forEach((x,i)=>x.classList.toggle("found",collected.has(i)))}
+function say(msg,sec=3){message=msg;noticeUntil=performance.now()+sec*1000}
+function ray(x,y,dx,dy){
+ let mx=Math.floor(x),my=Math.floor(y),ddx=dx?Math.abs(1/dx):1e10,ddy=dy?Math.abs(1/dy):1e10,sx=dx<0?-1:1,sy=dy<0?-1:1,tx=(dx<0?x-mx:mx+1-x)*ddx,ty=(dy<0?y-my:my+1-y)*ddy;
+ for(let i=0;i<W+H+5;i++){let t,side;if(tx<ty){t=tx;tx+=ddx;mx+=sx;side=0}else{t=ty;ty+=ddy;my+=sy;side=1}if(grid[my]?.[mx]!==0){let u=side===0?y+t*dy:x+t*dx;return{d: Math.max(.001,t),mx,my,side,u:u-Math.floor(u)}}}
+ return {d:100,mx,my,side:0,u:0}
+}
+function near(o){let dx=o.x-player.x,dy=o.y-player.y,d=Math.hypot(dx,dy);return d<1.28&&(d<.02||ray(player.x,player.y,dx/d,dy/d).d>d-.05)}
+function interact(){if(won)return;let o=items.find(near);if(o){collected.add(o.i);items=items.filter(x=>x!==o);updateHUD();say(items.length?"Crystal collected!":"All crystals found! Find the portal.",3);return}if(near(portal)){if(items.length)say("The portal needs "+items.length+" more crystals.",3);else{won=true;say("World complete! Generate a new world.",999)}}else say("Move closer to a crystal or the portal.",1.6)}
+function clear(x,y){if(x<.2||y<.2||x>W-.2||y>H-.2)return false;for(let a of [-.19,.19])for(let b of [-.19,.19])if(grid[Math.floor(y+b)]?.[Math.floor(x+a)]!==0)return false;return true}
+function has(...keys){return keys.some(k=>pressed.has(k)||[...touches.values()].includes(k))}
+function move(dt){
+ let f=Number(has("w","arrowup","forward"))-Number(has("s","arrowdown","back")),turn=Number(has("d","arrowright","right"))-Number(has("a","arrowleft","left")),strafe=Number(has("r"))-Number(has("q"));
+ player.a+=turn*2.1*dt;let scale=dt*(has("shift")?3.4:2.65)/Math.max(1,Math.hypot(f,strafe));
+ let dx=(Math.cos(player.a)*f-Math.sin(player.a)*strafe)*scale,dy=(Math.sin(player.a)*f+Math.cos(player.a)*strafe)*scale;
+ if(clear(player.x+dx,player.y))player.x+=dx;if(clear(player.x,player.y+dy))player.y+=dy;
+}
+function changeQuality(){let q=quality[qi];vw=q.w;vh=q.h;step=q.step;canvas.width=vw;canvas.height=vh;ctx.imageSmoothingEnabled=false;frameBuffer=ctx.createImageData(vw,vh);frame32=new Uint32Array(frameBuffer.data.buffer);depths=new Float32Array(Math.ceil(vw/step));$("#quality-btn").textContent="Graphics: "+q.name}
+const rgba=(r,g,b)=>((255<<24)|(b<<16)|(g<<8)|r)>>>0;
+const shade=(p,l)=>rgba(Math.min(255,Math.round(p[0]*l)),Math.min(255,Math.round(p[1]*l)),Math.min(255,Math.round(p[2]*l)));
+function floor(ax,ay,rx,ry,mid,focal){
+ // Cast the ground plane into a tiny pixel buffer. No textures or network loads.
+ for(let y=0;y<vh;y++){
+  const h=y-mid,ground=h>0,d=Math.abs(h)<1?100:focal*(ground?.46:.54)/Math.abs(h),fog=Math.max(.13,1/(1+.25*d)),incX=rx*d/focal,incY=ry*d/focal;
+  let px=player.x+ax*d-rx*d*vw/(2*focal),py=player.y+ay*d-ry*d*vw/(2*focal);
+  let off=y*vw;
+  const shades=[];
+  for(let edge of [1,.56])for(let check of [0,1]){
+   const l=fog*(ground?(check?1:.83):.77)*edge;
+   shades.push(ground?rgba(12+Math.round(43*l),18+Math.round(54*l),23+Math.round(53*l)):rgba(9+Math.round(27*l),13+Math.round(37*l),21+Math.round(43*l)));
+  }
+  for(let x=0;x<vw;x+=2){
+   const tx=Math.floor(px),ty=Math.floor(py),grout=px-tx<.035||py-ty<.035,check=(tx+ty)&1;
+   let c=shades[(grout?2:0)+check];
+   frame32[off+x]=frame32[off+x+1]=c;px+=incX*2;py+=incY*2;
+  }
+ }
+}
+function makeCrystal(col){
+ let c=document.createElement("canvas");c.width=80;c.height=112;let x=c.getContext("2d");
+ let g=x.createRadialGradient(40,55,3,40,55,38);g.addColorStop(0,col+"b0");g.addColorStop(1,col+"00");x.fillStyle=g;x.fillRect(0,0,80,112);
+ function poly(points,fill){x.beginPath();points.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.fillStyle=fill;x.fill()}
+ poly([[40,7],[66,42],[58,77],[40,101],[13,55]],col);
+ poly([[40,7],[40,48],[13,55]],"#edfffa");poly([[40,7],[66,42],[40,48]],col);poly([[40,48],[66,42],[58,77],[40,101]],"#071c26a8");poly([[13,55],[40,48],[40,101]],"#d8fff955");
+ x.fillStyle="#ffffff";x.fillRect(38,12,2,35);return c;
+}
+function makePortal(active){
+ let c=document.createElement("canvas");c.width=100;c.height=150;let x=c.getContext("2d"),col=active?"#5effd8":"#ffb570";
+ x.shadowColor=col;x.shadowBlur=13;x.strokeStyle=col;x.lineWidth=8;x.beginPath();x.moveTo(15,137);x.lineTo(15,46);x.quadraticCurveTo(15,8,50,7);x.quadraticCurveTo(85,8,85,46);x.lineTo(85,137);x.closePath();x.stroke();x.shadowBlur=0;
+ x.fillStyle=active?"#246d71c8":"#352a22e8";x.fill();x.strokeStyle=col;x.lineWidth=2;x.stroke();x.fillStyle=col;x.fillRect(9,136,82,4);return c;
+}
+const sprites=COLS.map(makeCrystal), portals=[makePortal(false),makePortal(true)];
+function render(now){
+ const ax=Math.cos(player.a),ay=Math.sin(player.a),rx=-ay,ry=ax,focal=vw/(2*TAN),mid=vh*.48;
+ floor(ax,ay,rx,ry,mid,focal);
+ for(let x=0,i=0;x<vw;x+=step,i++){
+  const s=(x+step/2-vw/2)/focal,hit=ray(player.x,player.y,ax+rx*s,ay+ry*s),d=hit.d;
+  depths[i]=d;let height=focal/d,top=mid-height*.54,bottom=mid+height*.46,p=PALETTE[(Math.floor(hit.mx/5)+Math.floor(hit.my/4)+10)%PALETTE.length],light=Math.max(.14,1/(1+d*.21))*(hit.side?.72:1);
+  const u=hit.u,bevel=u<.035||u>.965,sideband=u<.08||u>.92;
+  if(bevel)light*=.55;else if(sideband)light*=.8;else light*=.93+.07*Math.sin(u*6.28);
+  // Write wall slices straight into the same image buffer as the floor.
+  light*=1.16;
+  const base=shade(p,light),dark=shade(p,light*.5),bright=shade(p,light*1.40),panel=shade(p,light*.83),highlight=shade(p,light*1.08),seam=shade(p,light*.59),inset=u>.12&&u<.88;
+  const start=Math.max(0,Math.floor(top)),end=Math.min(vh,Math.ceil(bottom));
+  for(let y=start,off=start*vw+x;y<end;y++,off+=vw){
+   const v=(y+.5-top)/height;
+   let col=base;
+   if((v>.035&&v<.062)||(v>.85&&v<.869)) col=bright;
+   else if((v>.07&&v<.091)||(v>.81&&v<.845)||v>.94) col=dark;
+   else if(inset&&v>.18&&v<.706){col=v<.201?highlight:v>.69?seam:panel;}
+   frame32[off]=frame32[off+1]=col;
+  }
+ }
+ ctx.putImageData(frameBuffer,0,0);
+ const objects=[...items.map(o=>({...o,portal:false})),{...portal,portal:true}];
+ const projections=[];
+ for(let o of objects){
+  let dx=o.x-player.x,dy=o.y-player.y,z=dx*ax+dy*ay;if(z<=.12)continue;
+  const screen=vw/2+(dx*rx+dy*ry)*focal/z,scale=focal/z,tall=scale*(o.portal?.91:.49),wide=tall*(o.portal?.66:.71);
+  if(screen+wide/2<0||screen-wide/2>vw)continue;
+  projections.push({o,z,screen,tall,wide,top:mid+scale*.46-tall-(o.portal?0:scale*.11+Math.sin(now*.002+o.i)*scale*.035)});
+ }
+ projections.sort((a,b)=>b.z-a.z);
+ for(let p of projections){
+  let img=p.o.portal?portals[items.length?0:1]:sprites[p.o.i],x0=p.screen-p.wide/2,x1=x0+p.wide;
+  // Slice billboard sprites against wall depth, preventing objects showing through walls.
+  for(let x=Math.max(0,Math.floor(x0/step)*step);x<Math.min(vw,x1);x+=step){
+   let i=Math.floor(x/step);if(p.z>=depths[i]-.02)continue;
+   let left=Math.max(x,x0),right=Math.min(x+step,x1);if(right<=left)continue;
+   let sx=(left-x0)/p.wide*img.width,sw=(right-left)/p.wide*img.width;
+   ctx.globalAlpha=Math.max(.43,1/(1+p.z*.085));ctx.drawImage(img,sx,0,sw,img.height,left,p.top,right-left,p.tall);
+  }
+ }
+ ctx.globalAlpha=1;
+ // Tight, subtle vignette keeps the view focused on the maze.
+ let edge=ctx.createRadialGradient(vw/2,vh*.5,vh*.24,vw/2,vh*.5,vw*.68);edge.addColorStop(0,"#00000000");edge.addColorStop(1,"#00000066");ctx.fillStyle=edge;ctx.fillRect(0,0,vw,vh);
+ if(showMap)drawMap();
+ const o=items.find(near);let prompt=won?"World complete! Press N for another.":o?"E / Interact — Collect crystal":near(portal)?(items.length?"E / Interact — Check portal":"E / Interact — Enter portal"):now<noticeUntil?message:"";
+ let isAction=!!(o||near(portal));if(prompt!==lastNotice){$("#notice").textContent=prompt;lastNotice=prompt}$("#notice").classList.toggle("action",isAction);
+}
+function drawMap(){let k=mapCanvas.width/W;mapCtx.fillStyle="#0b1518";mapCtx.fillRect(0,0,mapCanvas.width,mapCanvas.height);mapCtx.fillStyle="#3a5359";for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(grid[y][x])mapCtx.fillRect(x*k,y*k,k-.8,k-.8);
+ for(let o of items){mapCtx.fillStyle=o.col;mapCtx.fillRect(o.x*k-2,o.y*k-2,4,4)}mapCtx.fillStyle=items.length?"#efbd77":"#5affd7";mapCtx.fillRect(portal.x*k-3,portal.y*k-3,6,6);
+ mapCtx.strokeStyle="#e8fff6";mapCtx.lineWidth=2;mapCtx.beginPath();mapCtx.moveTo(player.x*k,player.y*k);mapCtx.lineTo((player.x+Math.cos(player.a)*.85)*k,(player.y+Math.sin(player.a)*.85)*k);mapCtx.stroke();mapCtx.fillStyle="#fff";mapCtx.beginPath();mapCtx.arc(player.x*k,player.y*k,3,0,Math.PI*2);mapCtx.fill();
+}
+function toggleMap(){showMap=!showMap;$("#map-panel").hidden=!showMap;$("#map-btn").setAttribute("aria-pressed",String(showMap))}
+window.addEventListener("keydown",e=>{let k=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright","w","a","s","d","q","r","e","m","n","shift"].includes(k)){e.preventDefault();pressed.add(k);if(!e.repeat){if(k==="e")interact();if(k==="m")toggleMap();if(k==="n")newWorld()}}});
+window.addEventListener("keyup",e=>pressed.delete(e.key.toLowerCase()));window.addEventListener("blur",()=>{pressed.clear();touches.clear()});document.addEventListener("visibilitychange",()=>{if(document.hidden){pressed.clear();touches.clear()}});
+let dragging=null;
+canvas.addEventListener("pointerdown",e=>{if(e.button!==0&&e.pointerType==="mouse")return;canvas.focus({preventScroll:true});dragging={id:e.pointerId,x:e.clientX};canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener("pointermove",e=>{if(!dragging||dragging.id!==e.pointerId)return;player.a+=(e.clientX-dragging.x)*.006;dragging.x=e.clientX});
+function dragEnd(e){if(dragging?.id===e.pointerId)dragging=null}
+canvas.addEventListener("pointerup",dragEnd);canvas.addEventListener("pointercancel",dragEnd);canvas.addEventListener("lostpointercapture",dragEnd);
+document.querySelectorAll("[data-hold]").forEach(b=>{b.addEventListener("pointerdown",e=>{e.preventDefault();b.setPointerCapture(e.pointerId);touches.set(e.pointerId,b.dataset.hold);b.classList.add("active")});let end=e=>{touches.delete(e.pointerId);b.classList.remove("active")};b.addEventListener("pointerup",end);b.addEventListener("pointercancel",end);b.addEventListener("lostpointercapture",end)});
+$("#touch-e").onclick=interact;$("#map-btn").onclick=()=>{toggleMap();canvas.focus({preventScroll:true})};$("#new-btn").onclick=()=>newWorld();$("#quality-btn").onclick=()=>{qi=(qi+1)%quality.length;changeQuality();canvas.focus({preventScroll:true})};
+const full=$("#fullscreen-btn");if(!$("#game").requestFullscreen)full.hidden=true;
+full.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $("#game").requestFullscreen()}catch{say("Full screen is not available in this browser.",3)}canvas.focus({preventScroll:true})};
+document.addEventListener("fullscreenchange",()=>{full.textContent=document.fullscreenElement?"Exit full screen":"Full screen"});
+changeQuality();newWorld();let last=performance.now(),fpsSince=last,frames=0;
+function loop(now){let dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;if(!document.hidden){move(dt);render(now);frames++;if(now-fpsSince>=1000){$("#perf").textContent=Math.round(frames*1000/(now-fpsSince))+" FPS · "+vw+" × "+vh;frames=0;fpsSince=now}}requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
