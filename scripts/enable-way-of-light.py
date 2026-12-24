@@ -46,6 +46,24 @@ def verify_stripe(key, link, checkout):
             raise ValueError(f"Stripe read returned HTTP {e.code}; check Payment Links read access and link ID. Nothing changed.") from None
         except OSError:
             raise ValueError("Could not verify Stripe from this server. Nothing changed.") from None
+    if link is None:
+        cursor=None
+        for _ in range(30):
+            query="payment_links?active=true&limit=100"
+            if cursor: query+="&starting_after="+cursor
+            page=get(query)
+            records=page.get("data") or []
+            match=next((item for item in records if item.get("url")==checkout),None)
+            if match:
+                link=match.get("id")
+                if not isinstance(link,str) or not re.fullmatch(r"plink_[A-Za-z0-9]+",link):
+                    raise ValueError("Stripe returned an invalid payment link ID.")
+                break
+            if not page.get("has_more") or not records:break
+            cursor=records[-1].get("id")
+            if not isinstance(cursor,str) or not re.fullmatch(r"plink_[A-Za-z0-9]+",cursor):
+                raise ValueError("Invalid Stripe pagination cursor.")
+        if link is None:raise ValueError("No active Stripe payment link matches this exact checkout URL. Nothing changed.")
     p=get("payment_links/"+link)
     after=p.get("after_completion") or {}
     if (p.get("id")!=link or p.get("livemode") is not True or p.get("active") is not True
@@ -63,6 +81,7 @@ def verify_stripe(key, link, checkout):
         or price.get("unit_amount")!=AMOUNT or price.get("type")!="one_time"
         or (row.get("adjustable_quantity") or {}).get("enabled")):
         raise ValueError("Stripe checkout is not the one-off £4.99 album.")
+    return link
 
 def prepare_app(source):
     if "const wayOfLightConfig" in source: raise ValueError("Album support is already installed; do not replace it blindly.")
@@ -106,11 +125,16 @@ def ready():
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("album_zip",type=Path)
-    p.add_argument("payment_link")
-    p.add_argument("checkout_url")
+    p.add_argument("payment_link_or_url",help="Live buy.stripe.com link, or a plink_ ID followed by the URL")
+    p.add_argument("checkout_url",nargs="?")
     a=p.parse_args()
-    if not re.fullmatch(r"plink_[A-Za-z0-9]+",a.payment_link) or not re.fullmatch(r"https://buy\.stripe\.com/[A-Za-z0-9]+",a.checkout_url):
-        raise ValueError("Supply the live Stripe payment-link ID and HTTPS buy.stripe.com URL.")
+    if a.checkout_url is None:
+        a.checkout_url=a.payment_link_or_url
+        a.payment_link=None
+    else:
+        a.payment_link=a.payment_link_or_url
+    if (a.payment_link is not None and not re.fullmatch(r"plink_[A-Za-z0-9]+",a.payment_link)) or not re.fullmatch(r"https://buy\.stripe\.com/[A-Za-z0-9]+",a.checkout_url):
+        raise ValueError("Supply the live HTTPS buy.stripe.com URL, optionally preceded by the payment-link ID.")
     root=Path.home()/"box-signal-preview"
     target=Path.home()/".local/share/boxsignal/doodle-download"
     shop=root/"shop/index.html"
@@ -127,7 +151,8 @@ def main():
         raise ValueError("Album configuration already exists; inspect rather than overwriting.")
     validate_archive(a.album_zip)
     key=load_key(Path.home()/".config/boxsignal/doodle-download.env")
-    verify_stripe(key,a.payment_link,a.checkout_url)
+    a.payment_link=verify_stripe(key,a.payment_link,a.checkout_url)
+    print("Stripe checkout verified:",a.payment_link)
     key=None
     ds=json.loads((target/"digital-signals.json").read_text())
     if ds["link"]==a.payment_link or a.payment_link in service.read_text():
