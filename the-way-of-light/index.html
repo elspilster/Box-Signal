@@ -15,6 +15,11 @@
 *{box-sizing:border-box}body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 0 0,#24334a 0,transparent 56%),var(--bg)}a{color:var(--gold);text-underline-offset:4px}a:focus-visible{outline:3px solid #fff;outline-offset:4px}.wrap{width:min(1160px,calc(100% - 2.5rem));margin:auto}header{background:#11131ac9;border-bottom:1px solid var(--line)}nav{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}nav a{color:var(--ink);text-decoration:none}.brand{font:900 1rem monospace;letter-spacing:.14em}.navlinks{display:flex;gap:22px;font-size:.9rem}
 .album{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);align-items:start;gap:clamp(28px,5vw,72px);padding:clamp(36px,6vw,76px) 0}.cover{display:block;width:100%;height:auto;box-shadow:0 22px 70px #0009;border:1px solid #5e6c78;border-radius:5px}.artwork{position:sticky;top:30px}.label{font-size:.76rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:700;margin:0 0 15px}.artist{font-size:1.15rem;color:var(--muted);margin:0 0 12px}h1{font-family:Georgia,serif;font-weight:normal;font-size:clamp(2.8rem,5.7vw,5.6rem);line-height:.98;letter-spacing:-.055em;margin:0 0 20px}h2{font-size:1.3rem;margin:30px 0 12px}p{line-height:1.62;color:var(--muted);margin:0 0 1rem}.details{display:flex;gap:9px 20px;flex-wrap:wrap;color:#e1e5eb;font-size:.88rem;border-block:1px solid var(--line);padding:14px 0;margin:22px 0}.purchase{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin:22px 0}.price{font-size:1.65rem;font-weight:750;color:var(--ink)}.button{display:inline-flex;align-items:center;justify-content:center;min-height:46px;background:var(--gold);color:#221908;padding:12px 20px;border-radius:4px;font-weight:800;text-decoration:none}.button:hover{background:#ffe2a5}.tracklist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}.tracklist li{display:grid;grid-template-columns:2rem 1fr auto;align-items:center;gap:10px;padding:15px 0;border-bottom:1px solid var(--line);line-height:1.4}.num,.duration{font:500 .87rem monospace;color:var(--muted)}.edition{display:flex;align-items:center;gap:18px;padding:22px 0 0;margin-top:12px}.edition img{width:90px;height:90px;object-fit:cover;border-radius:5px;border:1px solid var(--line)}.edition p{margin:0;font-size:.86rem}.edition strong{color:var(--ink);display:block;font-size:1rem;margin-bottom:3px}footer{border-top:1px solid var(--line);padding:24px 0;margin-top:24px}footer .wrap{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}
 @media(max-width:770px){.album{grid-template-columns:1fr;gap:30px}.artwork{position:static;max-width:550px;margin:auto;width:100%}.wrap{width:min(100% - 2rem,650px)}h1{font-size:clamp(3.1rem,12vw,5rem)}nav{min-height:58px}.navlinks{gap:12px}}
+
+.player{border:1px solid var(--line);border-radius:8px;background:#141c29;padding:18px;margin:24px 0 0;box-shadow:0 10px 30px #0002}
+.player h2{margin:0 0 10px;color:var(--ink)}.player .listen-note{font-size:.88rem;margin:0 0 16px}.now-playing{display:flex;align-items:baseline;justify-content:space-between;gap:9px;margin-bottom:10px}.now-playing strong{font-size:1.05rem;color:var(--ink)}.now-playing span{font:500 .78rem monospace;color:var(--gold);white-space:nowrap}
+.player audio{display:block;width:100%;height:48px;margin:8px 0}.transport{display:flex;justify-content:space-between;gap:8px;margin:14px 0 16px}.transport button,.tracklist button{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:4px;cursor:pointer}.transport button{padding:9px 13px;font-size:.85rem}.transport button:hover,.tracklist button:hover{background:#273750}.transport button:disabled{opacity:.35;cursor:not-allowed}.player button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.player .tracklist li{display:block;padding:0}.tracklist button{width:100%;border:0;border-radius:0;display:grid;grid-template-columns:2rem 1fr auto;align-items:center;gap:10px;text-align:left;padding:13px 5px;font-size:.94rem}.tracklist button[aria-pressed=true]{color:var(--gold);background:#273750}.tracklist button[aria-pressed=true] .num{color:var(--gold)}.player-status{font-size:.8rem;min-height:1.4em;margin:12px 0 0;color:var(--muted)}.album-download-note{font-size:.82rem;margin:-7px 0 0}.player .tracklist .duration{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -25,14 +30,37 @@
 <p class="label">Independent electronic music</p>
 <p class="artist">Like3 Mad</p>
 <h1 id="album-title">The Way of Light</h1>
-<p>A continuous 49-minute journey, presented as five individual tracks. The full digital edition is mastered and ready for offline listening.</p>
-<div class="details"><span>5 tracks</span><span>49:41</span><span>320 kbps MP3</span><span>119 MB ZIP</span></div>
-<div class="purchase"><span class="price">£4.99</span><a class="button" href="/shop/#the-way-of-light">View download in shop →</a></div>
-<h2>Tracklist</h2>
-<ol class="tracklist"><li><span class="num">01</span><span>You're getting my way</span><span class="duration">12:07</span></li><li><span class="num">02</span><span>Notice</span><span class="duration">12:44</span></li><li><span class="num">03</span><span>The Way that we're going</span><span class="duration">07:02</span></li><li><span class="num">04</span><span>Holy Fear</span><span class="duration">12:16</span></li><li><span class="num">05</span><span>Simple Ways</span><span class="duration">05:32</span></li></ol>
+<p>A continuous 49-minute journey, presented as five individual tracks. Listen to the full album here, or own the mastered digital edition for offline listening.</p>
+<div class="details"><span>5 tracks</span><span>49:41</span><span>320 kbps MP3 download</span><span>119 MB ZIP</span></div>
+<div class="purchase"><span class="price">£4.99</span><a class="button" href="/shop/#the-way-of-light">Buy 320 kbps download →</a></div>
+<section class="player" id="player" aria-labelledby="player-title">
+<h2 id="player-title">Listen to the album</h2>
+<p class="listen-note">Stream all five tracks in order, or choose a track below. Buy the 320 kbps edition for offline listening.</p>
+<div class="now-playing"><strong id="now-title">You're getting my way</strong><span id="now-index">01 / 05</span></div>
+<audio id="album-audio" controls preload="none" src="listen-128/01.mp3" aria-label="Album audio player">Your browser does not support audio playback.</audio>
+<div class="transport"><button type="button" id="prev-track" disabled>← Previous</button><button type="button" id="next-track">Next →</button></div>
+<ol class="tracklist" aria-label="Choose a track">
+<li><button type="button" data-track="0" aria-pressed="true"><span class="num">01</span><span class="track-title">You're getting my way</span><span class="duration">12:07</span></button></li>
+<li><button type="button" data-track="1" aria-pressed="false"><span class="num">02</span><span class="track-title">Notice</span><span class="duration">12:44</span></button></li>
+<li><button type="button" data-track="2" aria-pressed="false"><span class="num">03</span><span class="track-title">The Way that we're going</span><span class="duration">07:02</span></button></li>
+<li><button type="button" data-track="3" aria-pressed="false"><span class="num">04</span><span class="track-title">Holy Fear</span><span class="duration">12:16</span></button></li>
+<li><button type="button" data-track="4" aria-pressed="false"><span class="num">05</span><span class="track-title">Simple Ways</span><span class="duration">05:32</span></button></li>
+</ol>
+<p class="player-status" id="player-status" role="status">Ready to play.</p>
+<noscript><p>JavaScript is required for track selection. The first track can still be played using the audio controls.</p></noscript>
+</section>
 <div class="edition"><img src="independent.webp" alt="Independent · Audio Waveform // Electronic logo" width="1024" height="1024" loading="lazy"><p><strong>Independent</strong>Audio Waveform // Electronic<br>Digital album by Like3 Mad.</p></div>
 </section>
 </main>
 <footer><div class="wrap"><a href="/">Box Signal</a><span>Like3 Mad · The Way of Light</span><a href="mailto:hello@boxsignal.uk">Contact</a></div></footer>
+<script>
+(()=>{const audio=document.getElementById('album-audio'), buttons=[...document.querySelectorAll('[data-track]')], title=document.getElementById('now-title'), index=document.getElementById('now-index'), prev=document.getElementById('prev-track'), next=document.getElementById('next-track'), status=document.getElementById('player-status');let active=0;
+function announce(message){status.textContent=message}
+function update(){title.textContent=buttons[active].querySelector('.track-title').textContent;index.textContent=String(active+1).padStart(2,'0')+' / '+String(buttons.length).padStart(2,'0');buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===active)));prev.disabled=active===0;next.disabled=active===buttons.length-1}
+function start(){const attempt=audio.play();if(attempt)attempt.catch(e=>{if(e.name!=='AbortError')announce('Press play to start listening.')})}
+function select(i,play=true){if(i<0||i>=buttons.length)return;if(i!==active){active=i;audio.src='listen-128/'+String(i+1).padStart(2,'0')+'.mp3';update()}if(play){announce('Loading track…');start()}else announce('Ready to play.')}
+buttons.forEach((b,i)=>b.addEventListener('click',()=>{if(i===active&&!audio.paused){audio.pause()}else select(i)}));prev.addEventListener('click',()=>select(active-1));next.addEventListener('click',()=>select(active+1));audio.addEventListener('playing',()=>announce('Playing '+title.textContent+'.'));audio.addEventListener('pause',()=>{if(!audio.ended)announce('Paused.')});audio.addEventListener('ended',()=>{if(active<buttons.length-1)select(active+1);else announce('End of album. Choose a track to listen again.')});audio.addEventListener('error',()=>announce('This track could not load. Please try again.'));update();
+})();
+</script>
 </body>
 </html>
