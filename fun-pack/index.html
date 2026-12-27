@@ -24,8 +24,20 @@
 <li>Guest link to alfa_afdas’s retro sound effects</li>
 </ul>
 <a class="button" href="download/">Download free ZIP</a>
+<small id="download-count" hidden></small>
 <small>11.5 MB · Extract the ZIP and open <code>START.html</code>.</small>
 </section>
 </div>
 </main>
+<script>
+fetch('/api/fun-pack-downloads')
+  .then(response => response.ok ? response.json() : null)
+  .then(data => {
+    if (!Number.isSafeInteger(data?.count) || data.count < 0) return;
+    const label = document.getElementById('download-count');
+    label.textContent = 'Downloads started: ' + data.count.toLocaleString('en-GB');
+    label.hidden = false;
+  })
+  .catch(() => {});
+</script>
 </html>
